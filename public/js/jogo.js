@@ -750,7 +750,11 @@ async function ganharXP(n) {
   try {
     const p = await rede.lerPerfil();
     const xp = ((p && p.xp) || 0) + n;
-    await rede.salvarPerfil({ xp }); PERFIL.xp = xp;
+    // terminar uma partida aqui libera roupinha nova pro boneco (vale em todos os jogos)
+    const ach = { ...((p && p.ach) || {}) }, novoItem = !ach.j_torre;
+    ach.j_torre = true;
+    await rede.salvarPerfil({ xp, ach }); PERFIL.ach = ach;
+    if (novoItem) setTimeout(() => toast('🎁 Item novo pro boneco: Capacete de obra!'), 3600); PERFIL.xp = xp;
     setTimeout(() => toast(`+${n} XP pro seu boneco ⭐`), 1500);
   } catch {}
 }
